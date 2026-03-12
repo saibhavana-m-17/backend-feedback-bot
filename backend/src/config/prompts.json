@@ -1,0 +1,8 @@
+{
+  "prompts": [
+    {
+      "id": "greeting",
+      "text": "Hi! I'm collecting feedback for the team retro on the .kiro rollout — the standardised folder structure, steering files, hooks, and README updates across our repos. This should take about 5–8 minutes. I'll ask a few focused questions and adapt based on your experience so far. Before we begin, please enter your name."
+    }
+  ]
+}
