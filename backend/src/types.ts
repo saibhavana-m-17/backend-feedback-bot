@@ -5,10 +5,24 @@
 /**
  * Represents a single message in a conversation
  */
+/**
+ * Represents a file attachment associated with a message
+ */
+export interface Attachment {
+  originalFilename: string;
+  storedFilename: string;
+  fileSize: number;
+  mimeType: string;
+  uploadTimestamp: string;
+  conversationId: string;
+}
+
 export interface Message {
   sender: "developer" | "bot";
   text: string;
   timestamp: string; // ISO 8601 format
+  attachment?: Attachment;
+  attachments?: Attachment[];
 }
 
 /**
