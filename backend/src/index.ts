@@ -12,6 +12,8 @@ import { LLMIntegration } from './components/llm-integration.js';
 import { ConversationManager } from './components/conversation-manager.js';
 import { loadLLMConfig } from './config/llm.js';
 import { createFeedbackRouter } from './routes/feedback.js';
+import { FileStorageService } from './components/file-storage.js';
+import { createUploadRouter } from './routes/upload.js';
 
 dotenv.config();
 
@@ -26,8 +28,22 @@ const __dirname = path.dirname(__filename);
 app.use(cors());
 app.use(express.json());
 
+// Content Security Policy — permissive enough for ngrok tunnelling
+app.use((req, res, next) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self' https: data: blob:; " +
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; " +
+    "style-src 'self' 'unsafe-inline' https:; " +
+    "font-src 'self' https: data:; " +
+    "img-src 'self' https: data: blob:; " +
+    "connect-src 'self' https: wss:;"
+  );
+  next();
+});
+
 // Serve static files from Angular build
-const frontendPath = path.join(__dirname, '../../frontend/dist/feedback-bot-frontend/browser');
+const frontendPath = path.join(__dirname, '../../../frontend-feedback-bot/frontend/dist/feedback-bot-frontend/browser');
 app.use(express.static(frontendPath));
 
 // Database connection manager
@@ -74,10 +90,19 @@ async function startServer() {
     );
     logger.info('Conversation manager initialized');
 
-    // Wire up feedback routes
+    // Initialize file storage
+    const fileStorageService = new FileStorageService({
+      uploadDir: process.env.UPLOAD_DIR || './uploads',
+    });
+    await fileStorageService.ensureUploadDir();
+    logger.info('File storage initialized');
+
+    // Wire up routes — upload router first so its POST messages route takes precedence
+    const uploadRouter = createUploadRouter({ conversationManager, fileStorageService });
     const feedbackRouter = createFeedbackRouter({ conversationManager });
+    app.use(uploadRouter);
     app.use(feedbackRouter);
-    logger.info('Feedback routes registered');
+    logger.info('Feedback and upload routes registered');
 
     // Serve Angular app for all other routes (must be last)
 app.use((req, res, next) => {

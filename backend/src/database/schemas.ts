@@ -12,12 +12,25 @@ export const COLLECTION_NAMES = {
 } as const;
 
 /**
+ * Represents a file attachment associated with a message
+ */
+export interface AttachmentSchema {
+  originalFilename: string;
+  storedFilename: string;
+  fileSize: number;
+  mimeType: string;
+  uploadTimestamp: string;
+  conversationId: string;
+}
+
+/**
  * Represents a message in a conversation
  */
 export interface MessageSchema {
   sender: 'developer' | 'bot';
   text: string;
   timestamp: string; // ISO 8601 format
+  attachment?: AttachmentSchema;
 }
 
 /**
